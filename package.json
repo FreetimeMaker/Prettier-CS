@@ -16,6 +16,9 @@
     "engines": {
         "node": ">=20"
     },
+    "dependencies": {
+        "@wasm-fmt/clang-format": "23.1.6"
+    },
     "peerDependencies": {
         "prettier": "^3.10.2"
     },
@@ -34,8 +37,5 @@
         "type": "git",
         "url": "git+https://github.com/FreetimeMaker/Prettier-CS.git"
     },
-    "author": "Freetime Maker",
-    "dependencies": {
-        "@wasm-fmt/clang-format": "23.1.6"
-    }
+    "author": "Freetime Maker"
 }

@@ -29,6 +29,13 @@
         "prettier": "^3.10.2"
     },
     "license": "GPL-3.0-only",
+    "keywords": [
+        "prettier",
+        "C#",
+        "CS",
+        "formatter",
+        "prettier-plugin"
+    ],
     "homepage": "https://github.com/FreetimeMaker/Prettier-CS#readme",
     "bugs": {
         "url": "https://github.com/FreetimeMaker/Prettier-CS/issues"

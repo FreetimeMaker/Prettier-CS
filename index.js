@@ -1,53 +1,53 @@
-const { execFile } = require('node:child_process');
-const { resolve } = require('node:path');
+let formatter
 
-function formatCSharp(source, filepath) {
-  const args = ['format', '--log-level', 'Error'];
-  // The path controls configuration lookup; the formatter still reads stdin.
-  args.push('--stdin-path', resolve(filepath || 'stdin.cs'));
+async function formatCSharp(source, options) {
+    if (!source.trim()) return ''
 
-  return new Promise((resolveOutput, reject) => {
-    const child = execFile(
-      'csharpier',
-      args,
-      { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024, timeout: 30_000, windowsHide: true },
-      (error, stdout, stderr) => {
-        if (error) {
-          const message = error.code === 'ENOENT'
-            ? 'CSharpier was not found. Install it with `dotnet tool install -g csharpier` and make sure it is on PATH.'
-            : `CSharpier failed: ${stderr.trim() || error.message}`;
-          reject(new Error(message, { cause: error }));
-        } else {
-          resolveOutput(stdout);
-        }
-      },
-    );
-    // If CSharpier exits early, let execFile report the underlying failure.
-    child.stdin.on('error', (error) => {
-      if (error.code !== 'EPIPE' && error.code !== 'ERR_STREAM_DESTROYED') {
-        reject(error);
-      }
-    });
-    child.stdin.end(source, 'utf8');
-  });
+    // ClangFormat can rewrite the contents of C# raw string literals.
+    if (source.includes('"""')) return source
+
+    formatter ??= import('@wasm-fmt/clang-format/node')
+    const { format } = await formatter
+    const style = JSON.stringify({
+        BasedOnStyle: 'Microsoft',
+        Language: 'CSharp',
+        ColumnLimit: options.printWidth,
+        IndentWidth: options.tabWidth,
+        TabWidth: options.tabWidth,
+        UseTab: options.useTabs ? 'ForIndentation' : 'Never',
+        SortIncludes: 'Never',
+        ReflowComments: 'Never',
+        InsertNewlineAtEOF: true,
+    })
+    return format(source, 'input.cs', style)
 }
 
 module.exports = {
-  languages: [{ name: 'C#', parsers: ['csharp'], extensions: ['.cs'], vscodeLanguageIds: ['csharp'] }],
-  parsers: {
-    csharp: {
-      astFormat: 'csharpier-output',
-      locStart: () => 0,
-      locEnd: (node) => node.length,
-      async parse(source, options) {
-        const formatted = source.trim() ? await formatCSharp(source, options.filepath) : '';
-        return { length: source.length, formatted };
-      },
+    defaultOptions: { tabWidth: 4 },
+    languages: [
+        {
+            name: 'C#',
+            parsers: ['csharp'],
+            extensions: ['.cs'],
+            vscodeLanguageIds: ['csharp'],
+        },
+    ],
+    parsers: {
+        csharp: {
+            astFormat: 'csharp-output',
+            locStart: () => 0,
+            locEnd: (node) => node.length,
+            async parse(source, options) {
+                return {
+                    length: source.length,
+                    formatted: await formatCSharp(source, options),
+                }
+            },
+        },
     },
-  },
-  printers: {
-    'csharpier-output': {
-      print: (path) => path.node.formatted.replace(/\r\n?/g, '\n'),
+    printers: {
+        'csharp-output': {
+            print: (path) => path.node.formatted.replace(/\r\n?/g, '\n'),
+        },
     },
-  },
-};
+}

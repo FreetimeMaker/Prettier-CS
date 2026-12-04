@@ -1,0 +1,32 @@
+{
+  "name": "prettier-cs",
+  "version": "1.0.0",
+  "description": "A C# Plugin for Prettier.",
+  "scripts": {
+    "test": "node --test"
+  },
+  "type": "commonjs",
+  "main": "index.js",
+  "files": [
+    "index.js"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "peerDependencies": {
+    "prettier": "^3.10.2"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.2"
+  },
+  "license": "GPL-3.0-only",
+  "homepage": "https://github.com/FreetimeMaker/Prettier-CS#readme",
+  "bugs": {
+    "url": "https://github.com/FreetimeMaker/Prettier-CS/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/FreetimeMaker/Prettier-CS.git"
+  },
+  "author": "Freetime Maker"
+}

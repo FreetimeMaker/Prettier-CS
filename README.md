@@ -33,9 +33,9 @@ To format stdin without a filename, use `npx prettier --parser csharp`. With `--
 
 ## Formatting behavior
 
-The plugin uses [ClangFormat](https://clang.llvm.org/docs/ClangFormat.html) (WebAssembly) with its Microsoft style and honors Prettier's `printWidth`, `tabWidth` (default: 4), `useTabs`, and `endOfLine` options. It does not read `.clang-format` files.
+The plugin parses C# with [Tree-sitter](https://tree-sitter.github.io/) and formats the syntax tree using Prettier's own document printer. It does not invoke ClangFormat or the .NET SDK. It honors `tabWidth` (default: 4), `useTabs`, and `endOfLine`. Argument and parameter lists can wrap according to `printWidth`.
 
-ClangFormat is not a C# compiler and does not support all newer C# syntax. Files containing a triple-quote sequence are skipped to avoid changing raw string literals (Prettier may still normalize line endings). The plugin formats whole files; range formatting and precise cursor mapping are not supported. It requires Node.js and does not run in the browser.
+Files with parser errors, preprocessor directives, or a triple-quote sequence are left unchanged apart from Prettier's line-ending normalization. The plugin formats whole files; range formatting and precise cursor mapping are not supported. The Tree-sitter Node.js bindings require a native build toolchain on platforms without prebuilt binaries. The plugin does not run in the browser.
 
 ## Development
 

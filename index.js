@@ -1,10 +1,20 @@
 const Parser = require('tree-sitter')
-const csharp = require('tree-sitter-c-sharp')
+
 const { doc } = require('prettier')
 
 const { group, hardline, indent, line, softline } = doc.builders
-const parser = new Parser()
-parser.setLanguage(csharp)
+let parserPromise
+
+function getParser() {
+    parserPromise ??= import('tree-sitter-c-sharp').then(
+        ({ default: csharp }) => {
+            const parser = new Parser()
+            parser.setLanguage(csharp)
+            return parser
+        }
+    )
+    return parserPromise
+}
 
 const blocks = new Set(['block', 'declaration_list', 'switch_body'])
 const lists = new Set(['argument_list', 'parameter_list'])
@@ -154,7 +164,8 @@ module.exports = {
             astFormat: 'csharp-tree',
             locStart: () => 0,
             locEnd: (node) => node.source.length,
-            parse(source) {
+            async parse(source) {
+                const parser = await getParser()
                 return { source, tree: parser.parse(source) }
             },
         },
